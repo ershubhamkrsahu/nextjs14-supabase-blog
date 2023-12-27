@@ -1,3 +1,9 @@
+import Container from '@mui/material/Container';
+
 export default function Page() {
-  return <h1>About Page</h1>;
+  return (
+    <Container maxWidth="xl">
+      <h1>About</h1>
+    </Container>
+  );
 }
