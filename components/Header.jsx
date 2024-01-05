@@ -1,7 +1,6 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import Box from '@mui/material/Box';
 import MuiAppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import CameraIcon from '@mui/icons-material/PhotoCamera';
@@ -12,14 +11,13 @@ export default function Header() {
   const t = useTranslations('Header');
 
   return (
-    <MuiAppBar position="fixed">
-      <Toolbar sx={{ bgcolor: 'inherit' }}>
-        <CameraIcon sx={{ marginRight: 2 }} />
-        <Link href={`/${locale}`} color="inherit" underline="none" noWrap>
-          NextJS
+    <MuiAppBar>
+      <Toolbar className="bg-inherit">
+        <Link href={`/${locale}`} color="inherit" underline="none" noWrap scroll={false}>
+          <CameraIcon />
         </Link>
-        <Box sx={{ flexGrow: 1 }} />
-        <Link href={`/${locale}/signin`} color="inherit" underline="none" noWrap sx={{ marginRight: 1 }}>
+        <div className="grow"></div>
+        <Link href={`/${locale}/signin`} color="inherit" underline="none" noWrap className="mr-2">
           {t('signin')}
         </Link>
         <Link href={`/${locale}/signup`} color="inherit" underline="none" noWrap>
