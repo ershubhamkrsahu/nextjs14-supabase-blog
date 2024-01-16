@@ -1,8 +1,11 @@
-node_modules/
 dist/
+node_modules/
+build/
+.next/
 
-favicon.ico
+*.txt
+*.ico
 
-**/*.css
-**/*.min.css
-**/*.min.js
+*.css
+*.min.css
+*.min.js
