@@ -1,14 +1,18 @@
-'use client'
-
 import * as React from 'react'
-import Error from 'next/error'
+
+import { Error } from '@/components/error'
+import { ButtonLink } from '@/components/button-link'
 
 export default function NotFound() {
   return (
-    <html lang="en">
-      <body>
-        <Error statusCode={404} />
-      </body>
-    </html>
+    <div className="relative">
+      <ButtonLink
+        href="/"
+        title="Home"
+        className="absolute left-4 top-4 md:left-8 md:top-8"
+        startIconName="ChevronLeft"
+      />
+      <Error statusCode={404} />
+    </div>
   )
 }
