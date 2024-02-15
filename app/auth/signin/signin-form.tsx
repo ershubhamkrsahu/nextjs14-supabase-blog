@@ -2,7 +2,9 @@
 
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
+
 import { useTranslation, Trans } from 'react-i18next'
+import { i18nKey } from '@/utils/string'
 
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -49,27 +51,30 @@ export function SignInForm() {
 
   async function onSubmit(values: SignInFormValues) {
     const supabase = createClient()
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: values.email,
       password: values.password,
     })
-    const isAuthenticated = !(error || !user)
 
-    if (!isAuthenticated) {
-      switch (error?.name) {
+    if (error) {
+      const { status, name, message } = error
+      const i18nMessage = `${name}.${i18nKey(message)}`
+
+      switch (name) {
         case 'AuthApiError':
           form.setError('root.serverError', {
-            type: error?.status?.toString(),
-            message: t(`${error?.name}.${error?.message}`, { ns: 'supabase' }),
+            type: status?.toString(),
+            message: t(i18nMessage, { ns: 'supabase' }),
           })
           break
         case 'AuthRetryableFetchError':
-          toast.error(t(`${error?.name}.${error?.message}`, { ns: 'supabase' }))
+          toast.error(t(i18nMessage, { ns: 'supabase' }))
+          break
+        default:
+          toast.error(`${name}: ${message}`)
           break
       }
+
       return false
     }
 
@@ -94,10 +99,10 @@ export function SignInForm() {
               <FormControl>
                 <Input
                   type="email"
-                  placeholder="name@example.com"
                   autoCapitalize="none"
                   autoComplete="email"
                   autoCorrect="off"
+                  placeholder="name@example.com"
                   {...field}
                 />
               </FormControl>
@@ -122,10 +127,10 @@ export function SignInForm() {
               <FormControl>
                 <Input
                   type="password"
-                  placeholder="Password"
                   autoCapitalize="none"
                   autoComplete="off"
                   autoCorrect="off"
+                  placeholder={t('Password')}
                   {...field}
                 />
               </FormControl>
