@@ -72,14 +72,11 @@ export function ChangePasswordForm() {
 
       if (updated?.error) throw new Error(updated?.error?.message)
 
-      toast.success(
-        t('FormMessage.your_password_has_been_successfully_changed')
-      )
+      toast.success(t('FormMessage.password_has_been_successfully_changed'))
 
       form.reset()
     } catch (e: unknown) {
-      const error = e as Error
-      switch (error?.message) {
+      switch ((e as Error)?.message) {
         case 'Old password does not match.':
           form.setError('oldPassword', {
             message: t('FormMessage.old_password_does_not_match'),
@@ -93,7 +90,7 @@ export function ChangePasswordForm() {
           })
           break
         default:
-          toast.error(error?.message)
+          toast.error((e as Error)?.message)
           break
       }
     } finally {
