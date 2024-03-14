@@ -3,10 +3,11 @@
 import useSWR from 'swr'
 import { Tables } from '@/types/supabase'
 
-interface FetchData {
-  data: Tables<'profiles'> | null
-  error: Error | null
-}
+type FetchData =
+  | { data: Tables<'profiles'>; error: null }
+  | { data: null; error: Error }
+
+export type Profile = Tables<'profiles'>
 
 export function useProfile(id: string | null) {
   const fetchUrl = id ? `/api/v1/profile/${id}` : null

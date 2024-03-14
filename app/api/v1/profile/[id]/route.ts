@@ -11,7 +11,7 @@ export async function GET(
     const response = await supabase
       .from('profiles')
       .select()
-      .eq('id', id)
+      .eq('user_id', id)
       .single()
 
     if (response?.error) throw new Error(response?.error?.message)
@@ -50,7 +50,10 @@ export async function POST(
   try {
     const data = await request.json()
     const supabase = createClient()
-    const response = await supabase.from('profiles').update(data).eq('id', id)
+    const response = await supabase
+      .from('profiles')
+      .update(data)
+      .eq('user_id', id)
 
     if (response?.error) throw new Error(response?.error?.message)
 
