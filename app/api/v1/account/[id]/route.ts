@@ -17,15 +17,15 @@ export async function GET(
 
   try {
     const supabase = createClient()
-    const response = await supabase
+    const result = await supabase
       .from('accounts')
       .select()
       .eq('id', id)
       .single()
 
-    if (response?.error) throw new Error(response?.error?.message)
+    if (result?.error) throw new Error(result?.error?.message)
 
-    return NextResponse.json({ data: response?.data, error: null })
+    return NextResponse.json({ data: result?.data, error: null })
   } catch (e: unknown) {
     return NextResponse.json(
       { data: null, error: { message: (e as Error)?.message } },
@@ -47,12 +47,13 @@ export async function POST(
     )
   }
 
-  try {
-    const data = await request.json()
-    const supabase = createClient()
-    const response = await supabase.from('accounts').update(data).eq('id', id)
+  const data = await request.json()
 
-    if (response?.error) throw new Error(response?.error?.message)
+  try {
+    const supabase = createClient()
+    const updated = await supabase.from('accounts').update(data).eq('id', id)
+
+    if (updated?.error) throw new Error(updated?.error?.message)
 
     return NextResponse.json({ data: null, error: null })
   } catch (e: unknown) {
