@@ -1,18 +1,19 @@
 import * as React from 'react'
 import type { Metadata, ResolvingMetadata } from 'next'
 import { notFound } from 'next/navigation'
+import Link from 'next/link'
 
+import { cn, getAuthorUrl } from '@/lib/utils'
 import { LucideIcon, LucideIconName } from '@/lib/lucide-icon'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
-
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { PagingProvider } from '@/components/paging/paging-provider'
 import { LatestPosts } from '@/components/latest-posts'
 import { Aside } from './aside'
 
-import { getProfileAPI, getPostsAPI } from '@/queries/server'
+import { getProfileAPI } from '@/queries/server/profiles'
+import { getPostsAPI } from '@/queries/server/posts'
 
 // revalidate the data at most every week
 // 3600 (hour), 86400 (day), 604800 (week), 2678400 (month), 31536000 (year)
@@ -47,19 +48,22 @@ export default async function ProfilePage({
   params: { username: string }
   searchParams?: { page?: string; perPage?: string; pageSize?: string }
 }) {
+  const { profile } = await getProfileAPI(null, { username })
+
+  if (!profile) notFound()
+
   const page = +(searchParams?.page ?? '1')
   const perPage = +(searchParams?.perPage ?? '50')
   const pageSize = +(searchParams?.pageSize ?? '10')
-  const status = 'publish'
+  const postStatus = 'publish'
 
-  const { profile } = await getProfileAPI(null, { username })
-  const { posts, count: total } = await getPostsAPI(profile?.id ?? null, {
+  const { posts, count } = await getPostsAPI(profile?.id ?? null, {
     page,
     perPage,
-    status,
+    postStatus,
   })
 
-  if (!profile) notFound()
+  const total = count ?? 0
 
   return (
     <>
@@ -70,51 +74,44 @@ export default async function ProfilePage({
             <div className="relative flex flex-col gap-4">
               <Aside profile={profile} />
             </div>
-            <Tabs
-              defaultValue="recent"
-              className="flex flex-col md:col-span-2 lg:col-span-3"
-            >
+            <div className="flex flex-col md:col-span-2 lg:col-span-3">
               <div className="flex w-full flex-col-reverse justify-between sm:flex-row sm:items-end">
-                <div className="hidden sm:inline"></div>
-                <TabsList className="w-full sm:w-auto">
-                  <TabsItem value="recent" iconName="History" />
-                  <TabsItem value="favorite" iconName="Heart" />
-                </TabsList>
+                <div className="hidden sm:inline">Recent generations</div>
+                <div className="flex w-full gap-2 sm:w-auto">
+                  <Link
+                    href="#"
+                    className={cn('flex w-full items-center sm:w-auto')}
+                  >
+                    <LucideIcon
+                      name="History"
+                      className="mr-1 size-4 min-w-4"
+                    />
+                    Recent
+                  </Link>
+                  <Link
+                    href={getAuthorUrl(username) + '/favorites'}
+                    className={cn(
+                      'flex w-full items-center sm:w-auto',
+                      'text-muted-foreground'
+                    )}
+                  >
+                    <LucideIcon name="Heart" className="mr-1 size-4 min-w-4" />
+                    Favorites
+                  </Link>
+                </div>
               </div>
               <Separator className="my-4" />
-              <TabsContent value="recent">
-                <PagingProvider
-                  value={{ total: total ?? 0, page, perPage, pageSize, status }}
-                >
-                  <LatestPosts
-                    posts={posts}
-                    className="columns-1 gap-8 space-y-8"
-                  />
-                </PagingProvider>
-              </TabsContent>
-              <TabsContent value="favorite">
-                In non augue ut augue elementum tristique vitae id diam.
-              </TabsContent>
-            </Tabs>
+              <PagingProvider value={{ total, page, perPage, pageSize }}>
+                <LatestPosts
+                  posts={posts}
+                  className="columns-1 gap-8 space-y-8"
+                />
+              </PagingProvider>
+            </div>
           </div>
         </div>
       </main>
       <Footer />
     </>
-  )
-}
-
-function TabsItem({
-  value,
-  iconName,
-}: {
-  value: string
-  iconName: LucideIconName
-}) {
-  return (
-    <TabsTrigger value={value} className="w-full text-xs sm:w-auto">
-      <LucideIcon name={iconName} className="mr-1 size-3.5 min-w-3.5" />
-      <span>{value?.toUpperCase()}</span>
-    </TabsTrigger>
   )
 }

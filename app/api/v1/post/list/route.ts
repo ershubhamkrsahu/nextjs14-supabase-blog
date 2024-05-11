@@ -1,23 +1,22 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/supabase/server'
 import { ApiError, revalidatePaths, setMeta } from '@/lib/utils'
-import { authorize } from '@/queries/server'
+import { authorize } from '@/queries/server/auth'
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
 
-  const uid = searchParams.get('uid') as string
+  const userId = searchParams.get('userId') as string
   const page = +((searchParams.get('page') as string) ?? '1')
   const perPage = +((searchParams.get('perPage') as string) ?? '50')
-  const limit = +(searchParams.get('limit') as string)
-  const status = searchParams.get('status') as string
   const postType = (searchParams.get('postType') as string) ?? 'post'
+  const postStatus = searchParams.get('postStatus') as string
 
   let match = {}
 
-  if (uid) match = { ...match, user_id: uid }
+  if (userId) match = { ...match, user_id: userId }
   if (postType) match = { ...match, type: postType }
-  if (status) match = { ...match, status }
+  if (postStatus) match = { ...match, status: postStatus }
 
   const supabase = createClient()
   const totalQuery = supabase
@@ -25,7 +24,7 @@ export async function GET(request: NextRequest) {
     .select('*', { count: 'exact', head: true })
     .match(match)
 
-  if (!status) totalQuery.neq('status', 'trash')
+  if (!postStatus) totalQuery.neq('status', 'trash')
 
   const total = await totalQuery
 
@@ -38,13 +37,12 @@ export async function GET(request: NextRequest) {
 
   const listQuery = supabase
     .from('posts')
-    .select('*, creator:profiles(*), meta:post_metas(*)')
+    .select('*, author:profiles(*), meta:post_metas(*)')
     .match(match)
     .range((page - 1) * perPage, page * perPage - 1)
     .order('created_at', { ascending: false })
 
-  if (!status) listQuery.neq('status', 'trash')
-  if (limit) listQuery.limit(limit)
+  if (!postStatus) listQuery.neq('status', 'trash')
 
   const list = await listQuery
 
