@@ -20,10 +20,10 @@ const MetaboxRectriction = () => {
   const { t } = useTranslation()
   const { post } = usePostForm()
   const { control, setValue } = useFormContext()
-  const watchMeta: Meta | undefined = useWatch({ control, name: 'meta' })
+  const watchMeta: Meta[] | undefined = useWatch({ control, name: 'meta' })
 
   const setMetaValue = React.useCallback(
-    (meta: Meta | undefined, key: string, value: string | null) => {
+    (meta: Meta[] | undefined, key: string, value: string | null) => {
       const metaValue = setMeta(meta, key, value, {
         post_id: post?.id,
       })
