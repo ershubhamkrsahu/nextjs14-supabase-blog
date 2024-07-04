@@ -1,13 +1,11 @@
 import * as React from 'react'
 import Link from 'next/link'
+import { cookies } from 'next/headers'
 import dayjs from 'dayjs'
 
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { Paging, PagingProvider } from '@/components/paging'
-import { SearchForm } from '@/components/search-form'
-import { ArchiveTitle } from './archive-title'
-import { EmptyPosts } from './empty-posts'
 
 import { getPostsAPI } from '@/queries/server/posts'
 import { cn, getAuthorUrl, getPostUrl } from '@/lib/utils'
@@ -48,16 +46,20 @@ export default async function PostsPage({
 
   const total = count ?? 0
 
+  const resolvedLanguage = cookies().get('i18n:resolvedLanguage')?.value
+  const translation =
+    resolvedLanguage === 'ko'
+      ? await import(`@/public/locales/ko/translation.json`)
+      : await import(`@/public/locales/en/translation.json`)
+
   return (
     <>
       <Header />
-      {/* <SearchForm /> */}
       <main className={cn('min-h-[80vh] pb-40')}>
         <div className="container flex-1 overflow-auto">
-          <ArchiveTitle
-            q={q}
-            className="mt-16 text-center font-serif text-4xl font-bold"
-          />
+          <h2 className="mt-16 text-center font-serif text-4xl font-bold">
+            {translation['posts']}
+          </h2>
           <PagingProvider value={{ total, page, perPage, pageSize }}>
             <div className="mt-12 space-y-16">
               {Array.isArray(posts) && posts?.length > 0 ? (
@@ -66,7 +68,7 @@ export default async function PostsPage({
                   <Paging />
                 </>
               ) : (
-                <EmptyPosts q={q} className="text-center" />
+                <div className="text-center">{translation['no_posts_yet']}</div>
               )}
             </div>
           </PagingProvider>
