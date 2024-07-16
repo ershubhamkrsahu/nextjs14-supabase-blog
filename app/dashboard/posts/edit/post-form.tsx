@@ -105,7 +105,6 @@ const PostForm = ({ id }: { id: number }) => {
             <div className="space-y-4">
               <div className="space-y-2">
                 <TitleField />
-                {/* <Permalink className="text-sm" /> */}
                 <MetaboxPermalink className="text-sm" />
               </div>
               <Editor />

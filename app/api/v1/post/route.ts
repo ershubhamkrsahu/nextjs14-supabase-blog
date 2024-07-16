@@ -137,6 +137,7 @@ export async function PUT(request: NextRequest) {
     )
   }
 
+  const supabase = createClient()
   const plan = pricingPlans.find((r: PricingPlan) => r.name === user?.plan)
 
   if (!plan) {
@@ -146,7 +147,6 @@ export async function PUT(request: NextRequest) {
     )
   }
 
-  const supabase = createClient()
   const total = await supabase
     .from('posts')
     .select('*', { count: 'exact', head: true })
@@ -197,9 +197,28 @@ export async function PUT(request: NextRequest) {
       }
     }
 
-    const findTags: PostMeta[] = meta?.filter(
-      (r: PostMeta) => r.meta_key === 'tags'
-    )
+    const findExistsMeta: PostMeta[] = meta
+      ?.filter((r: PostMeta) => !denies.includes(r.meta_key))
+      ?.filter((r: PostMeta) => r.id)
+      ?.filter(
+        (r: PostMeta) => r.meta_value !== getMeta(post?.meta, r.meta_key)
+      )
+
+    if (Array.isArray(findExistsMeta) && findExistsMeta?.length > 0) {
+      const { error } = await supabase
+        .from('postmeta')
+        .upsert(findExistsMeta)
+        .select('*')
+      if (error) {
+        return NextResponse.json({ data: null, error }, { status: 400 })
+      }
+    }
+
+    const findTags: PostMeta[] = meta
+      ?.filter((r: PostMeta) => r.meta_key === 'tags')
+      ?.filter(
+        (r: PostMeta) => r.meta_value !== getMeta(post?.meta, r.meta_key)
+      )
 
     if (Array.isArray(findTags) && findTags?.length > 0) {
       const { error } = await supabase.rpc('set_post_tags', {
@@ -236,13 +255,10 @@ export async function DELETE(request: NextRequest) {
   }
 
   const supabase = createClient()
-  const deleted = await supabase.from('posts').delete().eq('id', id)
+  const { error } = await supabase.from('posts').delete().eq('id', id)
 
-  if (deleted?.error) {
-    return NextResponse.json(
-      { data: null, error: deleted?.error },
-      { status: 400 }
-    )
+  if (error) {
+    return NextResponse.json({ data: null, error }, { status: 400 })
   }
 
   return NextResponse.json({
