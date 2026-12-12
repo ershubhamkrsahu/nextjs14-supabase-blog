@@ -34,7 +34,7 @@ const Hero = () => {
             </Link>
             <Link
               className={cn(buttonVariants({ variant: 'outline' }))}
-              href="https://github.com/w3labkr/nextjs14-supabase-blog"
+              href="https://github.com/ershubhamkrsahu/nextjs14-supabase-blog"
               target="_blank"
             >
               {t('github')}

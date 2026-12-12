@@ -73,7 +73,7 @@ Find and replace the following text in `supabase/seed.sql` and run sql.
 Clone the repository to the current directory.
 
 ```shell
-git clone https://github.com/w3labkr/nextjs14-supabase-blog.git .
+git clone https://github.com/ershubhamkrsahu/nextjs14-supabase-blog.git .
 ```
 
 Install all modules listed as dependencies.
