@@ -1,6 +1,6 @@
-# NextJS 14 Supabase blog
+> **Recovered project:** This repository was recovered from my previously banned GitHub account [@ShubhamKumarSahu-svg](https://github.com/ShubhamKumarSahu-svg) and is now maintained by [@ershubhamkrsahu](https://github.com/ershubhamkrsahu).
 
-> **Live demo:** [https://nextjs14-supabase-blog-ershubhamkrsahu.vercel.app](https://nextjs14-supabase-blog-ershubhamkrsahu.vercel.app)
+# NextJS 14 Supabase blog
 
 
 This is a dashboard starter template for the [NextJS](https://nextjs.org) 14 app router using supabase based on [shadcn-ui](https://ui.shadcn.com).
