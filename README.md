@@ -1,5 +1,8 @@
 # NextJS 14 Supabase blog
 
+> **Live demo:** [https://nextjs14-supabase-blog-ershubhamkrsahu.vercel.app](https://nextjs14-supabase-blog-ershubhamkrsahu.vercel.app)
+
+
 This is a dashboard starter template for the [NextJS](https://nextjs.org) 14 app router using supabase based on [shadcn-ui](https://ui.shadcn.com).
 
 ## Screenshots
